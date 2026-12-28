@@ -1,0 +1,6 @@
+{
+  "name": "DEVRAJ STYLE HUB",
+  "description": "Wear Your Vibe. Own Your Style. Trendy, comfortable, and affordable Western fashion for young men and women in India.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

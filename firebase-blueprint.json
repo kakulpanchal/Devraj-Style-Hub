@@ -1,0 +1,400 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "Catalog fashion product for Devraj Style Hub with variants, pricing, and metadata.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "maxLength": 160 },
+        "name": { "type": "string", "maxLength": 160 },
+        "brand": { "type": "string", "maxLength": 80 },
+        "gender": { "type": "string", "enum": ["men", "women", "unisex"] },
+        "category": { "type": "string", "maxLength": 60 },
+        "collection": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "price": { "type": "number" },
+        "discountPrice": { "type": "number" },
+        "discountPercent": { "type": "number" },
+        "images": { "type": "array" },
+        "colors": { "type": "array" },
+        "sizes": { "type": "array" },
+        "totalStock": { "type": "number" },
+        "ratingAvg": { "type": "number" },
+        "ratingCount": { "type": "number" },
+        "isNewArrival": { "type": "boolean" },
+        "isTrending": { "type": "boolean" },
+        "isBestSeller": { "type": "boolean" },
+        "fabric": { "type": "string", "maxLength": 120 },
+        "fit": { "type": "string", "maxLength": 80 },
+        "care": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "slug",
+        "name",
+        "brand",
+        "gender",
+        "category",
+        "collection",
+        "description",
+        "price",
+        "discountPrice",
+        "discountPercent",
+        "images",
+        "colors",
+        "sizes",
+        "totalStock",
+        "ratingAvg",
+        "ratingCount",
+        "isNewArrival",
+        "isTrending",
+        "isBestSeller",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProductReview": {
+      "title": "ProductReview",
+      "description": "Customer rating and written review for a product.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userName": { "type": "string", "maxLength": 80 },
+        "rating": { "type": "number" },
+        "title": { "type": "string", "maxLength": 120 },
+        "comment": { "type": "string", "maxLength": 1000 },
+        "verifiedPurchase": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "userId", "userName", "rating", "title", "comment", "verifiedPurchase", "createdAt"]
+    },
+    "ProductQuestion": {
+      "title": "ProductQuestion",
+      "description": "Customer question and answer for a catalog product.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userName": { "type": "string", "maxLength": 80 },
+        "question": { "type": "string", "maxLength": 400 },
+        "answer": { "type": "string", "maxLength": 600 },
+        "answeredBy": { "type": "string", "maxLength": 80 },
+        "answeredAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "userId", "userName", "question", "answer", "createdAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Shop category taxonomy for Men and Women collections.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 60 },
+        "slug": { "type": "string", "maxLength": 60 },
+        "gender": { "type": "string", "enum": ["men", "women", "unisex"] },
+        "description": { "type": "string", "maxLength": 300 },
+        "sortOrder": { "type": "number" }
+      },
+      "required": ["name", "slug", "gender", "sortOrder"]
+    },
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Non-PII customer profile and loyalty metadata.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 100 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "role": { "type": "string", "enum": ["customer", "admin"] },
+        "loyaltyPoints": { "type": "number" },
+        "referralCode": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "loyaltyPoints", "createdAt", "updatedAt"]
+    },
+    "UserPrivateProfile": {
+      "title": "UserPrivateProfile",
+      "description": "Isolated PII profile for a customer (email, phone, consent).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 20 },
+        "marketingConsent": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "email", "marketingConsent", "updatedAt"]
+    },
+    "Address": {
+      "title": "Address",
+      "description": "Saved Indian delivery address for a customer.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "maxLength": 100 },
+        "phone": { "type": "string", "maxLength": 20 },
+        "line1": { "type": "string", "maxLength": 200 },
+        "line2": { "type": "string", "maxLength": 200 },
+        "city": { "type": "string", "maxLength": 80 },
+        "state": { "type": "string", "maxLength": 80 },
+        "pincode": { "type": "string", "maxLength": 10, "pattern": "^[1-9][0-9]{5}$" },
+        "isDefault": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "fullName", "phone", "line1", "city", "state", "pincode", "isDefault", "createdAt", "updatedAt"]
+    },
+    "CartItem": {
+      "title": "CartItem",
+      "description": "Shopping bag line item synced for signed-in customer.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productName": { "type": "string", "maxLength": 160 },
+        "size": { "type": "string", "maxLength": 20 },
+        "color": { "type": "string", "maxLength": 40 },
+        "quantity": { "type": "number" },
+        "price": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "productId", "productName", "size", "color", "quantity", "price", "updatedAt"]
+    },
+    "WishlistItem": {
+      "title": "WishlistItem",
+      "description": "Saved wishlist item for a customer.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "addedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "productId", "addedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer order with shipping, line items, and payment verification state.",
+      "type": "object",
+      "properties": {
+        "orderNumber": { "type": "string", "maxLength": 40 },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "maxLength": 100 },
+        "customerEmail": { "type": "string", "maxLength": 160 },
+        "customerPhone": { "type": "string", "maxLength": 20 },
+        "shippingCity": { "type": "string", "maxLength": 80 },
+        "shippingState": { "type": "string", "maxLength": 80 },
+        "shippingPincode": { "type": "string", "maxLength": 10, "pattern": "^[1-9][0-9]{5}$" },
+        "shippingAddressLine": { "type": "string", "maxLength": 300 },
+        "items": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "couponCode": { "type": "string", "maxLength": 40 },
+        "discountAmount": { "type": "number" },
+        "deliveryCharge": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["razorpay", "cod"] },
+        "paymentStatus": { "type": "string", "enum": ["pending", "paid", "failed", "refunded"] },
+        "razorpayOrderId": { "type": "string", "maxLength": 120 },
+        "razorpayPaymentId": { "type": "string", "maxLength": 120 },
+        "orderStatus": { "type": "string", "enum": ["placed", "confirmed", "packed", "shipped", "delivered", "cancelled"] },
+        "trackingNumber": { "type": "string", "maxLength": 80 },
+        "courierName": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "orderNumber",
+        "userId",
+        "customerName",
+        "customerEmail",
+        "customerPhone",
+        "shippingCity",
+        "shippingState",
+        "shippingPincode",
+        "shippingAddressLine",
+        "items",
+        "subtotal",
+        "discountAmount",
+        "deliveryCharge",
+        "totalAmount",
+        "paymentMethod",
+        "paymentStatus",
+        "orderStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ReturnRequest": {
+      "title": "ReturnRequest",
+      "description": "Order return, exchange, or cancellation request.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderNumber": { "type": "string", "maxLength": 40 },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["return", "exchange", "cancel"] },
+        "reason": { "type": "string", "maxLength": 160 },
+        "details": { "type": "string", "maxLength": 600 },
+        "status": { "type": "string", "enum": ["requested", "approved", "rejected", "completed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "orderNumber", "userId", "type", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "Coupon": {
+      "title": "Coupon",
+      "description": "Promotional discount coupon configuration.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "maxLength": 32 },
+        "discountPercent": { "type": "number" },
+        "minOrderAmount": { "type": "number" },
+        "maxDiscountAmount": { "type": "number" },
+        "expiryDate": { "type": "string", "maxLength": 40 },
+        "active": { "type": "boolean" },
+        "description": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "discountPercent", "minOrderAmount", "maxDiscountAmount", "expiryDate", "active", "createdAt"]
+    },
+    "NewsletterSubscriber": {
+      "title": "NewsletterSubscriber",
+      "description": "Consent-verified marketing email subscriber.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 160 },
+        "consentAccepted": { "type": "boolean" },
+        "source": { "type": "string", "maxLength": 40 },
+        "subscribedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "consentAccepted", "source", "subscribedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Customer order and account notification.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 120 },
+        "message": { "type": "string", "maxLength": 400 },
+        "type": { "type": "string", "enum": ["order", "promo", "system"] },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "message", "type", "read", "createdAt"]
+    },
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Storefront configurable promotional banners and shipping thresholds.",
+      "type": "object",
+      "properties": {
+        "promoBannerText": { "type": "string", "maxLength": 180 },
+        "promoBannerActive": { "type": "boolean" },
+        "freeShippingThreshold": { "type": "number" },
+        "codEnabled": { "type": "boolean" },
+        "heroHeadline": { "type": "string", "maxLength": 140 },
+        "featuredCollectionTitle": { "type": "string", "maxLength": 120 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["promoBannerText", "promoBannerActive", "freeShippingThreshold", "codEnabled", "updatedAt"]
+    },
+    "AbandonedCart": {
+      "title": "AbandonedCart",
+      "description": "Consent-based abandoned cart recovery snapshot.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "consentGiven": { "type": "boolean" },
+        "itemsCount": { "type": "number" },
+        "subtotal": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "email", "consentGiven", "itemsCount", "subtotal", "updatedAt"]
+    },
+    "AdminMember": {
+      "title": "AdminMember",
+      "description": "Role-based access control registry for store administrators.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "addedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "addedAt"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "Product" },
+      "description": "Catalog fashion products."
+    },
+    "/products/{productId}/reviews/{reviewId}": {
+      "schema": { "$ref": "ProductReview" },
+      "description": "Customer reviews for a specific product."
+    },
+    "/products/{productId}/questions/{questionId}": {
+      "schema": { "$ref": "ProductQuestion" },
+      "description": "Customer questions and answers for a specific product."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "Category" },
+      "description": "Men and Women fashion categories."
+    },
+    "/coupons/{couponId}": {
+      "schema": { "$ref": "Coupon" },
+      "description": "Discount coupons managed by store admins."
+    },
+    "/siteConfig/{configId}": {
+      "schema": { "$ref": "SiteConfig" },
+      "description": "Global store promotional and shipping configuration."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "UserAccount" },
+      "description": "Non-PII customer profile and loyalty metadata."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "UserPrivateProfile" },
+      "description": "Customer PII (email, phone, marketing consent) isolated from public reads."
+    },
+    "/users/{userId}/addresses/{addressId}": {
+      "schema": { "$ref": "Address" },
+      "description": "Customer saved delivery addresses."
+    },
+    "/users/{userId}/cart/{itemId}": {
+      "schema": { "$ref": "CartItem" },
+      "description": "Customer persisted shopping bag items."
+    },
+    "/users/{userId}/wishlist/{productId}": {
+      "schema": { "$ref": "WishlistItem" },
+      "description": "Customer wishlist items."
+    },
+    "/users/{userId}/notifications/{notifId}": {
+      "schema": { "$ref": "Notification" },
+      "description": "Customer order and engagement notifications."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "Order" },
+      "description": "Customer orders with shipping, items, and payment state."
+    },
+    "/returns/{returnId}": {
+      "schema": { "$ref": "ReturnRequest" },
+      "description": "Customer return, exchange, and cancellation requests."
+    },
+    "/newsletterSubscribers/{subscriberId}": {
+      "schema": { "$ref": "NewsletterSubscriber" },
+      "description": "Marketing newsletter subscribers with explicit consent."
+    },
+    "/abandonedCarts/{sessionId}": {
+      "schema": { "$ref": "AbandonedCart" },
+      "description": "Consent-gated abandoned cart recovery records."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "AdminMember" },
+      "description": "Trusted admin role registry."
+    }
+  }
+}
