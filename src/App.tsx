@@ -15,6 +15,8 @@ import {
 import {
   AppView,
   CartItem,
+  CmsPage,
+  CmsPost,
   Coupon,
   FilterState,
   IntegrationHealth,
@@ -23,6 +25,7 @@ import {
   UserAccount,
   UserPrivateProfile,
 } from './types/ecommerce';
+import { fetchPublicCmsData } from './lib/wpCmsApi';
 import { INITIAL_COUPONS, INITIAL_PRODUCTS, INITIAL_SITE_CONFIG } from './data/seedCatalog';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Navbar } from './components/Navbar';
@@ -38,6 +41,7 @@ import { Footer } from './components/Footer';
 import { QuickViewModal } from './components/QuickViewModal';
 import { CompareModal } from './components/CompareModal';
 import { SizeGuideModal } from './components/SizeGuideModal';
+import { CustomPageView, PostsListView } from './components/BlogAndPagesView';
 
 const STORAGE_CART_KEY = 'dsh_cart_v1';
 const STORAGE_WISHLIST_KEY = 'dsh_wishlist_v1';
@@ -61,8 +65,32 @@ export default function App() {
   const [userAccount, setUserAccount] = useState<UserAccount | null>(null);
   const [privateProfile, setPrivateProfile] = useState<UserPrivateProfile | null>(null);
 
-  // Catalog & Store Config
-  const [products, setProducts] = useState<Product[]>(INITIAL_PRODUCTS);
+  // WP Admin session token (strictly in React memory, never localStorage)
+  const [wpToken, setWpToken] = useState<string | null>(null);
+  const [wpUsername, setWpUsername] = useState<string | null>(null);
+
+  // CMS Content State (products added/edited/deleted via WP Admin, posts, pages)
+  const [baseProducts, setBaseProducts] = useState<Product[]>(INITIAL_PRODUCTS);
+  const [cmsProducts, setCmsProducts] = useState<Product[]>([]);
+  const [deletedProductIds, setDeletedProductIds] = useState<string[]>([]);
+  const [cmsPosts, setCmsPosts] = useState<CmsPost[]>([]);
+  const [cmsPages, setCmsPages] = useState<CmsPage[]>([]);
+  const [selectedPostSlug, setSelectedPostSlug] = useState<string | null>(null);
+  const [selectedPageSlug, setSelectedPageSlug] = useState<string | null>(null);
+
+  // Merged live storefront products (CMS overrides base, deleted IDs hidden immediately)
+  const products = React.useMemo(() => {
+    const deletedSet = new Set(deletedProductIds);
+    const map = new Map<string, Product>();
+    baseProducts.forEach((p) => {
+      if (!deletedSet.has(p.id)) map.set(p.id, p);
+    });
+    cmsProducts.forEach((p) => {
+      if (!deletedSet.has(p.id)) map.set(p.id, p);
+    });
+    return Array.from(map.values());
+  }, [baseProducts, cmsProducts, deletedProductIds]);
+
   const [coupons, setCoupons] = useState<Coupon[]>(INITIAL_COUPONS);
   const [siteConfig, setSiteConfig] = useState<SiteConfig>(INITIAL_SITE_CONFIG);
   const [integrationHealth, setIntegrationHealth] = useState<IntegrationHealth>({
@@ -126,13 +154,26 @@ export default function App() {
 
   const loadCatalog = useCallback(async () => {
     const data = await fetchStorefrontCatalog();
-    setProducts(data.products);
+    setBaseProducts(data.products);
     setCoupons(data.coupons);
     setSiteConfig(data.siteConfig);
   }, []);
 
+  const loadCmsPublic = useCallback(async () => {
+    try {
+      const cms = await fetchPublicCmsData();
+      setCmsProducts(cms.products || []);
+      setDeletedProductIds(cms.deletedProductIds || []);
+      setCmsPosts(cms.posts || []);
+      setCmsPages(cms.pages || []);
+    } catch {
+      // ignore transient network errors
+    }
+  }, []);
+
   useEffect(() => {
     void loadCatalog();
+    void loadCmsPublic();
     fetch('/api/health')
       .then((r) => r.json())
       .then((d) => {
@@ -148,16 +189,23 @@ export default function App() {
       s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`;
       document.head.appendChild(s);
     }
-  }, [loadCatalog]);
+  }, [loadCatalog, loadCmsPublic]);
 
-  // URL Sync on initial load
+  // URL Sync on initial load (supports /wp-admin, ?view=admin, ?view=posts, ?view=page&slug=...)
   useEffect(() => {
+    if (window.location.pathname.replace(/\/+$/, '') === '/wp-admin') {
+      setActiveView('admin');
+      return;
+    }
     const params = new URLSearchParams(window.location.search);
     const v = params.get('view') as AppView | null;
     const g = params.get('gender');
-    if (v && ['home', 'catalog', 'product', 'checkout', 'account', 'track', 'admin'].includes(v)) {
+    const slug = params.get('slug');
+    if (v && ['home', 'catalog', 'product', 'checkout', 'account', 'track', 'admin', 'posts', 'page'].includes(v)) {
       setActiveView(v);
     }
+    if (v === 'posts' && slug) setSelectedPostSlug(slug);
+    if (v === 'page' && slug) setSelectedPageSlug(slug);
     if (g === 'men' || g === 'women') {
       setFilters((prev) => ({ ...prev, gender: g }));
     }
@@ -235,6 +283,7 @@ export default function App() {
 
   const navigateTo = (view: AppView, gender?: 'all' | 'men' | 'women', category?: string) => {
     setActiveView(view);
+    if (view === 'posts') setSelectedPostSlug(null);
     if (gender !== undefined || category !== undefined) {
       setFilters((prev) => ({
         ...prev,
@@ -243,9 +292,40 @@ export default function App() {
       }));
     }
     const url = new URL(window.location.href);
-    url.searchParams.set('view', view);
-    if (gender && gender !== 'all') url.searchParams.set('gender', gender);
-    else url.searchParams.delete('gender');
+    if (view === 'admin') {
+      url.pathname = '/wp-admin';
+      url.searchParams.delete('view');
+      url.searchParams.delete('gender');
+      url.searchParams.delete('slug');
+    } else {
+      url.pathname = '/';
+      url.searchParams.set('view', view);
+      if (gender && gender !== 'all') url.searchParams.set('gender', gender);
+      else url.searchParams.delete('gender');
+      if (view !== 'page' && view !== 'posts') url.searchParams.delete('slug');
+    }
+    window.history.replaceState({}, '', url.toString());
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenPost = (slug: string) => {
+    setSelectedPostSlug(slug);
+    setActiveView('posts');
+    const url = new URL(window.location.href);
+    url.pathname = '/';
+    url.searchParams.set('view', 'posts');
+    url.searchParams.set('slug', slug);
+    window.history.replaceState({}, '', url.toString());
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenPage = (slug: string) => {
+    setSelectedPageSlug(slug);
+    setActiveView('page');
+    const url = new URL(window.location.href);
+    url.pathname = '/';
+    url.searchParams.set('view', 'page');
+    url.searchParams.set('slug', slug);
     window.history.replaceState({}, '', url.toString());
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -476,15 +556,17 @@ export default function App() {
   return (
     <ErrorBoundary>
       <div className="min-h-screen flex flex-col bg-[#FAF9F6] text-[#111111]">
-        <Navbar
-          activeView={activeView}
-          activeGender={filters.gender}
-          cartCount={cartCount}
-          siteConfig={siteConfig}
-          isAdmin={isAdmin}
-          onNavigate={navigateTo}
-          onOpenCart={() => setCartOpen(true)}
-        />
+        {activeView !== 'admin' && (
+          <Navbar
+            activeView={activeView}
+            activeGender={filters.gender}
+            cartCount={cartCount}
+            siteConfig={siteConfig}
+            isAdmin={Boolean(isAdmin || wpToken)}
+            onNavigate={navigateTo}
+            onOpenCart={() => setCartOpen(true)}
+          />
+        )}
 
         <div className="flex-1">
           {activeView === 'home' && (
@@ -596,20 +678,57 @@ export default function App() {
             />
           )}
 
+          {activeView === 'posts' && (
+            <PostsListView
+              posts={cmsPosts}
+              initialSlug={selectedPostSlug}
+              onBackToHome={() => navigateTo('home')}
+              onShopNow={() => navigateTo('catalog', 'all')}
+            />
+          )}
+
+          {activeView === 'page' && (
+            <CustomPageView
+              page={cmsPages.find((pg) => pg.slug === selectedPageSlug) || null}
+              onBackToHome={() => navigateTo('home')}
+              onShopNow={() => navigateTo('catalog', 'all')}
+            />
+          )}
+
           {activeView === 'admin' && (
             <AdminDashboard
               currentUser={currentUser}
               isAdmin={isAdmin}
+              wpToken={wpToken}
+              wpUsername={wpUsername}
+              onWpAuthChange={(token, username) => {
+                setWpToken(token);
+                setWpUsername(username);
+              }}
               products={products}
               coupons={coupons}
               siteConfig={siteConfig}
+              cmsPosts={cmsPosts}
+              cmsPages={cmsPages}
               onSignIn={handleSignIn}
+              onSignOut={handleSignOut}
               onRefreshCatalog={loadCatalog}
+              onRefreshCms={loadCmsPublic}
+              onVisitSite={() => navigateTo('home')}
+              onOpenPost={handleOpenPost}
+              onOpenPage={handleOpenPage}
             />
           )}
         </div>
 
-        <Footer onNavigate={navigateTo} onOpenPolicyModal={() => setPolicyModalOpen(true)} />
+        {activeView !== 'admin' && (
+          <Footer
+            cmsPages={cmsPages}
+            onNavigate={navigateTo}
+            onOpenPage={handleOpenPage}
+            onOpenPolicyModal={() => setPolicyModalOpen(true)}
+          />
+        )}
 
         <CartDrawer
           open={cartOpen}

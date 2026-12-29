@@ -25,6 +25,8 @@ export type AppView =
   | 'checkout'
   | 'account'
   | 'track'
+  | 'posts'
+  | 'page'
   | 'admin';
 
 export interface ProductColor {
@@ -247,4 +249,39 @@ export interface IntegrationHealth {
   transactionalEmail: boolean;
   analytics: boolean;
   whatsappSupport: boolean;
+}
+
+export interface CmsPost {
+  id: string;
+  title: string;
+  slug: string;
+  excerpt: string;
+  content: string;
+  featuredImage: string;
+  category: string;
+  author: string;
+  status: 'draft' | 'published';
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CmsPage {
+  id: string;
+  title: string;
+  slug: string;
+  content: string;
+  featuredImage: string;
+  showInFooter: boolean;
+  status: 'draft' | 'published';
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface MediaItem {
+  id: string;
+  url: string;
+  name: string;
+  mimeType: string;
+  sizeBytes: number;
+  createdAt: string;
 }

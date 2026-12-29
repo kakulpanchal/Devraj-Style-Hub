@@ -316,6 +316,44 @@ service cloud.firestore {
         && data.addedAt is timestamp;
     }
 
+    function isValidCmsPost(data) {
+      return data.keys().hasAll(['title', 'slug', 'content', 'category', 'author', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'title', 'slug', 'excerpt', 'content', 'featuredImage', 'category', 'author', 'status', 'createdAt', 'updatedAt'])
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 200
+        && data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 160
+        && (!('excerpt' in data) || (data.excerpt is string && data.excerpt.size() <= 500))
+        && data.content is string && data.content.size() >= 1 && data.content.size() <= 20000
+        && (!('featuredImage' in data) || (data.featuredImage is string && data.featuredImage.size() <= 600))
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 80
+        && data.author is string && data.author.size() >= 1 && data.author.size() <= 80
+        && data.status in ['draft', 'published']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCmsPage(data) {
+      return data.keys().hasAll(['title', 'slug', 'content', 'showInFooter', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'title', 'slug', 'content', 'featuredImage', 'showInFooter', 'status', 'createdAt', 'updatedAt'])
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 200
+        && data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 160
+        && data.content is string && data.content.size() >= 1 && data.content.size() <= 20000
+        && (!('featuredImage' in data) || (data.featuredImage is string && data.featuredImage.size() <= 600))
+        && data.showInFooter is bool
+        && data.status in ['draft', 'published']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMediaItem(data) {
+      return data.keys().hasAll(['url', 'name', 'mimeType', 'sizeBytes', 'createdAt'])
+        && data.keys().hasOnly(['id', 'url', 'name', 'mimeType', 'sizeBytes', 'createdAt'])
+        && data.url is string && data.url.size() >= 1 && data.url.size() <= 600
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 160
+        && data.mimeType is string && data.mimeType.size() >= 3 && data.mimeType.size() <= 60
+        && data.sizeBytes is number && data.sizeBytes >= 0 && data.sizeBytes <= 10485760
+        && data.createdAt is timestamp;
+    }
+
     // ---------------------------------------------------------
     // Collection Rules
     // ---------------------------------------------------------
@@ -622,6 +660,52 @@ service cloud.firestore {
       allow list: if isAdmin();
       allow create, update: if isValidId(adminId) && isAdmin() && isValidAdminMember(incoming(), adminId) && incoming().addedAt == request.time;
       allow delete: if isValidId(adminId) && isBootstrappedAdmin();
+    }
+
+    // CMS Blog Posts (Public read published only, Admin full access)
+    match /cmsPosts/{postId} {
+      allow list: if resource.data.status == 'published' || isAdmin();
+      allow get: if isValidId(postId) && (existing().status == 'published' || isAdmin());
+      allow create: if isValidId(postId)
+        && isAdmin()
+        && isValidCmsPost(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(postId)
+        && isAdmin()
+        && isValidCmsPost(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(postId) && isAdmin();
+    }
+
+    // CMS Pages (Public read published only, Admin full access)
+    match /cmsPages/{pageId} {
+      allow list: if resource.data.status == 'published' || isAdmin();
+      allow get: if isValidId(pageId) && (existing().status == 'published' || isAdmin());
+      allow create: if isValidId(pageId)
+        && isAdmin()
+        && isValidCmsPage(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(pageId)
+        && isAdmin()
+        && isValidCmsPage(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(pageId) && isAdmin();
+    }
+
+    // Media Library Items (Public read URLs, Admin upload/delete)
+    match /mediaItems/{mediaId} {
+      allow list: if true;
+      allow get: if isValidId(mediaId);
+      allow create: if isValidId(mediaId)
+        && isAdmin()
+        && isValidMediaItem(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(mediaId) && isAdmin();
     }
   }
 }

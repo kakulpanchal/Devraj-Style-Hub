@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Menu, ShoppingBag, X } from 'lucide-react';
+import { Lock, Menu, ShoppingBag, X } from 'lucide-react';
 import { AppView, SiteConfig } from '../types/ecommerce';
 
 interface NavbarProps {
@@ -48,7 +48,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       )}
 
       <header className="bg-[#FAF9F6]/95 backdrop-blur-md border-b border-[#E4E1DA]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
           {/* Zone 1: Single-element Brand Wordmark */}
           <button
             type="button"
@@ -95,6 +95,17 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
             <button
               type="button"
+              onClick={() => handleNavClick('posts')}
+              className={`whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors ${
+                activeView === 'posts'
+                  ? 'border-[#111111] text-[#111111]'
+                  : 'border-transparent hover:text-[#111111]'
+              }`}
+            >
+              Blog
+            </button>
+            <button
+              type="button"
               onClick={() => handleNavClick('account')}
               className={`whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors ${
                 activeView === 'account'
@@ -104,21 +115,18 @@ export const Navbar: React.FC<NavbarProps> = ({
             >
               Account
             </button>
+          </nav>
+
+          {/* Zone 3: WP Admin + Bag Actions */}
+          <div className="flex items-center gap-2.5 shrink-0">
             <button
               type="button"
               onClick={() => handleNavClick('admin')}
-              className={`whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors ${
-                activeView === 'admin'
-                  ? 'border-[#111111] text-[#111111]'
-                  : 'border-transparent hover:text-[#111111]'
-              }`}
+              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#1D2327] text-white text-xs font-medium rounded-lg hover:bg-[#2271B1] transition-colors whitespace-nowrap shrink-0"
             >
-              {isAdmin ? 'Admin Studio' : 'Admin'}
+              <Lock className="w-3.5 h-3.5" />
+              <span>{isAdmin ? 'WP Admin (Live)' : 'WP Admin'}</span>
             </button>
-          </nav>
-
-          {/* Zone 3: 1 Primary Action */}
-          <div className="flex items-center gap-3 shrink-0">
             <button
               type="button"
               onClick={onOpenCart}
@@ -146,9 +154,9 @@ export const Navbar: React.FC<NavbarProps> = ({
               { label: 'Shop Men', view: 'catalog' as AppView, gender: 'men' as const },
               { label: 'Shop Women', view: 'catalog' as AppView, gender: 'women' as const },
               { label: 'All Catalog & Search', view: 'catalog' as AppView, gender: 'all' as const },
+              { label: 'Style Blog', view: 'posts' as AppView },
               { label: 'Track Order', view: 'track' as AppView },
               { label: 'Customer Account', view: 'account' as AppView },
-              { label: 'Admin Dashboard', view: 'admin' as AppView },
             ].map((item) => (
               <button
                 key={item.label}
@@ -159,6 +167,13 @@ export const Navbar: React.FC<NavbarProps> = ({
                 {item.label}
               </button>
             ))}
+            <button
+              type="button"
+              onClick={() => handleNavClick('admin')}
+              className="mt-1 w-full text-left px-3 py-3 text-sm font-semibold bg-[#1D2327] text-white rounded-lg inline-flex items-center gap-2"
+            >
+              <Lock className="w-4 h-4" /> WP Admin Login
+            </button>
           </div>
         )}
       </header>

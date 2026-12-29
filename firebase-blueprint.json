@@ -325,6 +325,56 @@
         "addedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["uid", "email", "addedAt"]
+    },
+    "CmsPost": {
+      "title": "CmsPost",
+      "description": "Blog or fashion editorial post managed from the WP Admin panel.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 200 },
+        "slug": { "type": "string", "maxLength": 160 },
+        "excerpt": { "type": "string", "maxLength": 500 },
+        "content": { "type": "string", "maxLength": 20000 },
+        "featuredImage": { "type": "string", "maxLength": 600 },
+        "category": { "type": "string", "maxLength": 80 },
+        "author": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "slug", "content", "category", "author", "status", "createdAt", "updatedAt"]
+    },
+    "CmsPage": {
+      "title": "CmsPage",
+      "description": "Custom storefront page (About, Lookbook, Size Info, etc.) managed from WP Admin.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 200 },
+        "slug": { "type": "string", "maxLength": 160 },
+        "content": { "type": "string", "maxLength": 20000 },
+        "featuredImage": { "type": "string", "maxLength": 600 },
+        "showInFooter": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "slug", "content", "showInFooter", "status", "createdAt", "updatedAt"]
+    },
+    "MediaItem": {
+      "title": "MediaItem",
+      "description": "Uploaded media asset metadata for WP Admin Media Library.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "url": { "type": "string", "maxLength": 600 },
+        "name": { "type": "string", "maxLength": 160 },
+        "mimeType": { "type": "string", "maxLength": 60 },
+        "sizeBytes": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["url", "name", "mimeType", "sizeBytes", "createdAt"]
     }
   },
   "firestore": {
@@ -395,6 +445,18 @@
     "/admins/{adminId}": {
       "schema": { "$ref": "AdminMember" },
       "description": "Trusted admin role registry."
+    },
+    "/cmsPosts/{postId}": {
+      "schema": { "$ref": "CmsPost" },
+      "description": "Editorial blog posts created via WP Admin."
+    },
+    "/cmsPages/{pageId}": {
+      "schema": { "$ref": "CmsPage" },
+      "description": "Custom storefront pages created via WP Admin."
+    },
+    "/mediaItems/{mediaId}": {
+      "schema": { "$ref": "MediaItem" },
+      "description": "Media Library assets uploaded via WP Admin."
     }
   }
 }
