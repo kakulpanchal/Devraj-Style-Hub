@@ -443,9 +443,9 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 onClick={() =>
                   onAddToCart(product, selectedSize, activeColor?.name || 'Standard', quantity, activeColor?.hex)
                 }
-                className="py-3 px-4 bg-[#111111] text-white text-sm font-medium rounded-lg hover:bg-[#27272A] disabled:bg-[#D6D2C9] inline-flex items-center justify-center gap-2"
+                className="py-3.5 px-5 bg-[#111113] text-[#FAF8F4] text-xs font-semibold tracking-[0.04em] uppercase rounded-full hover:bg-[#8E6D43] disabled:bg-[#D6D0C6] inline-flex items-center justify-center gap-2 transition-colors"
               >
-                <ShoppingBag className="w-4 h-4" /> Add to Bag
+                <ShoppingBag className="w-4 h-4" /> {isWishlisted ? 'Move to Bag' : 'Add to Cart'}
               </button>
               <button
                 type="button"
@@ -453,7 +453,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 onClick={() =>
                   onBuyNow(product, selectedSize, activeColor?.name || 'Standard', quantity, activeColor?.hex)
                 }
-                className="py-3 px-4 bg-[#F2EFE9] text-[#111111] text-sm font-semibold rounded-lg hover:bg-[#E7E2D8] disabled:opacity-50"
+                className="py-3.5 px-5 bg-[#FAF8F4] text-[#111113] border border-[#111113] text-xs font-semibold tracking-[0.04em] uppercase rounded-full hover:bg-[#111113] hover:text-white disabled:opacity-50 transition-colors"
               >
                 Buy Now
               </button>
@@ -463,10 +463,14 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               <button
                 type="button"
                 onClick={() => onToggleWishlist(product.id)}
-                className="flex-1 py-2.5 px-3 border border-[#E4E1DA] rounded-lg text-xs font-medium inline-flex items-center justify-center gap-1.5 hover:border-[#111111] whitespace-nowrap"
+                className={`flex-1 py-2.5 px-4 border rounded-full text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors ${
+                  isWishlisted
+                    ? 'border-[#8E6D43] bg-[#F6F1E9] text-[#8E6D43]'
+                    : 'border-[#E5DFD3] hover:border-[#111113]'
+                }`}
               >
-                <Heart className={`w-3.5 h-3.5 ${isWishlisted ? 'fill-current text-[#B91C1C]' : ''}`} />
-                {isWishlisted ? 'Saved in Wishlist' : 'Save to Wishlist'}
+                <Heart className={`w-3.5 h-3.5 ${isWishlisted ? 'fill-current text-[#8E6D43]' : ''}`} />
+                {isWishlisted ? 'Saved for Later' : 'Save for Later'}
               </button>
               {onToggleCompare && (
                 <button

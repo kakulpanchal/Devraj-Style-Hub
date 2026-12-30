@@ -152,7 +152,7 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
             </div>
           </div>
 
-          <div className="space-y-2.5 pt-2 border-t border-[#EFECE6]">
+          <div className="space-y-2.5 pt-2 border-t border-[#EFEAE0]">
             <div className="grid grid-cols-2 gap-2.5">
               <button
                 type="button"
@@ -161,9 +161,9 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
                   onAddToCart(product, selectedSize, activeColor?.name || 'Standard', 1, activeColor?.hex);
                   onClose();
                 }}
-                className="py-2.5 px-3 bg-[#111111] text-white text-xs font-semibold rounded-lg hover:bg-[#27272A] disabled:bg-[#D6D2C9] inline-flex items-center justify-center gap-1.5"
+                className="py-2.5 px-3 bg-[#111113] text-[#FAF8F4] text-xs font-semibold rounded-full hover:bg-[#8E6D43] disabled:bg-[#D6D0C6] inline-flex items-center justify-center gap-1.5 transition-colors"
               >
-                <ShoppingBag className="w-3.5 h-3.5" /> Add to Cart
+                <ShoppingBag className="w-3.5 h-3.5" /> {isWishlisted ? 'Move to Bag' : 'Add to Cart'}
               </button>
               <button
                 type="button"
@@ -172,7 +172,7 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
                   onBuyNow(product, selectedSize, activeColor?.name || 'Standard', 1, activeColor?.hex);
                   onClose();
                 }}
-                className="py-2.5 px-3 bg-[#F2EFE9] text-[#111111] text-xs font-semibold rounded-lg hover:bg-[#E7E2D8] disabled:opacity-50"
+                className="py-2.5 px-3 bg-[#FAF8F4] text-[#111113] border border-[#111113] text-xs font-semibold rounded-full hover:bg-[#111113] hover:text-white disabled:opacity-50 transition-colors"
               >
                 Buy Now
               </button>
@@ -182,16 +182,20 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
               <button
                 type="button"
                 onClick={() => onToggleWishlist(product.id)}
-                className="flex-1 py-2 px-2.5 border border-[#E4E1DA] rounded-lg inline-flex items-center justify-center gap-1 hover:border-[#111111]"
+                className={`flex-1 py-2 px-2.5 border rounded-full inline-flex items-center justify-center gap-1 transition-colors ${
+                  isWishlisted
+                    ? 'border-[#8E6D43] bg-[#F6F1E9] text-[#8E6D43]'
+                    : 'border-[#E5DFD3] hover:border-[#111113]'
+                }`}
               >
-                <Heart className={`w-3.5 h-3.5 ${isWishlisted ? 'fill-current text-[#B91C1C]' : ''}`} />
-                {isWishlisted ? 'Saved' : 'Save'}
+                <Heart className={`w-3.5 h-3.5 ${isWishlisted ? 'fill-current text-[#8E6D43]' : ''}`} />
+                {isWishlisted ? 'Saved for Later' : 'Save for Later'}
               </button>
               <button
                 type="button"
                 onClick={() => onToggleCompare(product)}
-                className={`flex-1 py-2 px-2.5 border rounded-lg inline-flex items-center justify-center gap-1 ${
-                  isCompared ? 'border-[#111111] bg-[#111111] text-white' : 'border-[#E4E1DA] hover:border-[#111111]'
+                className={`flex-1 py-2 px-2.5 border rounded-full inline-flex items-center justify-center gap-1 transition-colors ${
+                  isCompared ? 'border-[#111113] bg-[#111113] text-white' : 'border-[#E5DFD3] hover:border-[#111113]'
                 }`}
               >
                 <GitCompareArrows className="w-3.5 h-3.5" />
@@ -203,9 +207,9 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
                   onClose();
                   onViewFullDetails(product);
                 }}
-                className="py-2 px-2.5 font-medium text-[#111111] hover:underline inline-flex items-center gap-1 whitespace-nowrap"
+                className="py-2 px-2.5 font-semibold text-[#111113] hover:text-[#8E6D43] inline-flex items-center gap-1 whitespace-nowrap"
               >
-                Full Details <ArrowRight className="w-3.5 h-3.5" />
+                Details <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>
           </div>

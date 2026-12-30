@@ -14,7 +14,7 @@ export const ProductVisual: React.FC<ProductVisualProps> = ({
   visualKey,
   colorHex = '#232426',
   alt,
-  className = 'w-full h-full object-cover',
+  className = 'w-full h-full object-cover object-top',
 }) => {
   const [failed, setFailed] = useState(false);
 
@@ -121,8 +121,8 @@ export const ProductVisual: React.FC<ProductVisualProps> = ({
       <div className="relative z-10 flex flex-col items-center">
         {renderGarmentSvg()}
       </div>
-      <span className="mt-2 text-[11px] uppercase tracking-[0.16em] text-[#6B6760] font-medium">
-        Studio Technical Sketch
+      <span className="mt-2 text-[11px] uppercase tracking-[0.14em] text-[#6B645A] font-medium">
+        Style Preview
       </span>
     </div>
   );

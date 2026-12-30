@@ -153,7 +153,7 @@ export const PostsListView: React.FC<PostsListViewProps> = ({
         <div className="bg-white border border-[#E4E1DA] rounded-2xl p-12 text-center space-y-3">
           <p className="font-display text-lg font-semibold text-[#111111]">No published posts yet</p>
           <p className="text-sm text-[#6B6760]">
-            Add and publish posts anytime from the WP Admin Dashboard.
+            Fresh styling stories and lookbook notes are coming soon.
           </p>
         </div>
       ) : (
@@ -224,7 +224,7 @@ export const CustomPageView: React.FC<CustomPageViewProps> = ({ page, onBackToHo
       <section className="max-w-3xl mx-auto px-4 sm:px-6 py-16 text-center space-y-4">
         <h1 className="font-display text-2xl font-bold text-[#111111]">Page not found</h1>
         <p className="text-sm text-[#6B6760]">
-          This page may be saved as a draft or has been removed from WP Admin.
+          This page is currently unavailable or has been moved.
         </p>
         <button
           type="button"

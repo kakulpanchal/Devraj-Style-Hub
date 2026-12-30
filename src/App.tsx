@@ -36,7 +36,6 @@ import { CartDrawer } from './components/CartDrawer';
 import { CheckoutPage } from './components/CheckoutPage';
 import { OrderTrackPage } from './components/OrderTrackPage';
 import { AccountPage } from './components/AccountPage';
-import { AdminDashboard } from './components/AdminDashboard';
 import { Footer } from './components/Footer';
 import { QuickViewModal } from './components/QuickViewModal';
 import { CompareModal } from './components/CompareModal';
@@ -65,11 +64,7 @@ export default function App() {
   const [userAccount, setUserAccount] = useState<UserAccount | null>(null);
   const [privateProfile, setPrivateProfile] = useState<UserPrivateProfile | null>(null);
 
-  // WP Admin session token (strictly in React memory, never localStorage)
-  const [wpToken, setWpToken] = useState<string | null>(null);
-  const [wpUsername, setWpUsername] = useState<string | null>(null);
-
-  // CMS Content State (products added/edited/deleted via WP Admin, posts, pages)
+  // Catalog & CMS Content State
   const [baseProducts, setBaseProducts] = useState<Product[]>(INITIAL_PRODUCTS);
   const [cmsProducts, setCmsProducts] = useState<Product[]>([]);
   const [deletedProductIds, setDeletedProductIds] = useState<string[]>([]);
@@ -191,17 +186,13 @@ export default function App() {
     }
   }, [loadCatalog, loadCmsPublic]);
 
-  // URL Sync on initial load (supports /wp-admin, ?view=admin, ?view=posts, ?view=page&slug=...)
+  // URL Sync on initial load (supports ?view=catalog, ?view=posts, ?view=page&slug=...)
   useEffect(() => {
-    if (window.location.pathname.replace(/\/+$/, '') === '/wp-admin') {
-      setActiveView('admin');
-      return;
-    }
     const params = new URLSearchParams(window.location.search);
     const v = params.get('view') as AppView | null;
     const g = params.get('gender');
     const slug = params.get('slug');
-    if (v && ['home', 'catalog', 'product', 'checkout', 'account', 'track', 'admin', 'posts', 'page'].includes(v)) {
+    if (v && ['home', 'catalog', 'product', 'checkout', 'account', 'track', 'posts', 'page'].includes(v)) {
       setActiveView(v);
     }
     if (v === 'posts' && slug) setSelectedPostSlug(slug);
@@ -292,18 +283,11 @@ export default function App() {
       }));
     }
     const url = new URL(window.location.href);
-    if (view === 'admin') {
-      url.pathname = '/wp-admin';
-      url.searchParams.delete('view');
-      url.searchParams.delete('gender');
-      url.searchParams.delete('slug');
-    } else {
-      url.pathname = '/';
-      url.searchParams.set('view', view);
-      if (gender && gender !== 'all') url.searchParams.set('gender', gender);
-      else url.searchParams.delete('gender');
-      if (view !== 'page' && view !== 'posts') url.searchParams.delete('slug');
-    }
+    url.pathname = '/';
+    url.searchParams.set('view', view);
+    if (gender && gender !== 'all') url.searchParams.set('gender', gender);
+    else url.searchParams.delete('gender');
+    if (view !== 'page' && view !== 'posts') url.searchParams.delete('slug');
     window.history.replaceState({}, '', url.toString());
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -551,28 +535,31 @@ export default function App() {
     .map((id) => products.find((p) => p.id === id))
     .filter((p): p is Product => Boolean(p));
 
+  const savedProductsForLater = products.filter(
+    (p) => wishlistIds.includes(p.id) && !cartItems.some((it) => it.productId === p.id),
+  );
+
   const cartCount = cartItems.reduce((sum, it) => sum + it.quantity, 0);
 
   return (
     <ErrorBoundary>
-      <div className="min-h-screen flex flex-col bg-[#FAF9F6] text-[#111111]">
-        {activeView !== 'admin' && (
-          <Navbar
-            activeView={activeView}
-            activeGender={filters.gender}
-            cartCount={cartCount}
-            siteConfig={siteConfig}
-            isAdmin={Boolean(isAdmin || wpToken)}
-            onNavigate={navigateTo}
-            onOpenCart={() => setCartOpen(true)}
-          />
-        )}
+      <div className="min-h-screen flex flex-col bg-[#FAF8F4] text-[#111113]">
+        <Navbar
+          activeView={activeView}
+          activeGender={filters.gender}
+          cartCount={cartCount}
+          savedCount={savedProductsForLater.length}
+          siteConfig={siteConfig}
+          onNavigate={navigateTo}
+          onOpenCart={() => setCartOpen(true)}
+        />
 
         <div className="flex-1">
           {activeView === 'home' && (
             <Homepage
               products={products}
               recentlyViewed={recentlyViewedProducts}
+              savedProducts={savedProductsForLater}
               wishlistIds={wishlistIds}
               compareIds={compareIds}
               siteConfig={siteConfig}
@@ -586,6 +573,7 @@ export default function App() {
               onBuyNow={(p, s, c, hex) => handleBuyNow(p, s, c, 1, hex)}
               onQuickView={handleQuickView}
               onToggleWishlist={handleToggleWishlist}
+              onMoveSavedToBag={handleMoveSavedToBag}
               onToggleCompare={handleToggleCompare}
               onSubscribeNewsletter={handleSubscribeNewsletter}
             />
@@ -695,40 +683,14 @@ export default function App() {
             />
           )}
 
-          {activeView === 'admin' && (
-            <AdminDashboard
-              currentUser={currentUser}
-              isAdmin={isAdmin}
-              wpToken={wpToken}
-              wpUsername={wpUsername}
-              onWpAuthChange={(token, username) => {
-                setWpToken(token);
-                setWpUsername(username);
-              }}
-              products={products}
-              coupons={coupons}
-              siteConfig={siteConfig}
-              cmsPosts={cmsPosts}
-              cmsPages={cmsPages}
-              onSignIn={handleSignIn}
-              onSignOut={handleSignOut}
-              onRefreshCatalog={loadCatalog}
-              onRefreshCms={loadCmsPublic}
-              onVisitSite={() => navigateTo('home')}
-              onOpenPost={handleOpenPost}
-              onOpenPage={handleOpenPage}
-            />
-          )}
         </div>
 
-        {activeView !== 'admin' && (
-          <Footer
-            cmsPages={cmsPages}
-            onNavigate={navigateTo}
-            onOpenPage={handleOpenPage}
-            onOpenPolicyModal={() => setPolicyModalOpen(true)}
-          />
-        )}
+        <Footer
+          cmsPages={cmsPages}
+          onNavigate={navigateTo}
+          onOpenPage={handleOpenPage}
+          onOpenPolicyModal={() => setPolicyModalOpen(true)}
+        />
 
         <CartDrawer
           open={cartOpen}
